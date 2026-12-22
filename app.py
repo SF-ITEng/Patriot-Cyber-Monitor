@@ -71,7 +71,7 @@ class SentinelServer(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
 
-    server = HTTPServer(("127.0.0.1", 8000), SentinelServer)
+    server = HTTPServer(("0.0.0.0", 8000), SentinelServer)
 
     print("=" * 55)
     print("           Patriot Cyber Monitor ")
