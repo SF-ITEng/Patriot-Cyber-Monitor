@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patriot Cyber Monitor</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080f1c;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 30px;
+    background: #101c2e;
+    border-bottom: 1px solid #29384c;
+}
+
+h1 {
+    color: #38bdf8;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+main {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+.card, .panel {
+    background: #132033;
+    padding: 25px;
+    border: 1px solid #29384c;
+    border-radius: 14px;
+}
+
+.card h2 {
+    font-size: 38px;
+    margin-bottom: 0;
+}
+
+.panel {
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+.blue { color: #38bdf8; }
+.green { color: #34d399; }
+.yellow { color: #fbbf24; }
+.orange { color: #fb923c; }
+.red { color: #f87171; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #29384c;
+}
+
+th {
+    color: #94a3b8;
+}
+
+.track {
+    background: #253449;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 10px 0 20px;
+}
+
+.bar {
+    height: 12px;
+    width: 0;
+    transition: width 0.6s;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #94a3b8;
+    border-top: 1px solid #29384c;
+}
+
+select {
+    background: #101c2e;
+    color: white;
+    border: 1px solid #29384c;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>PATRIOT CYBER MONITOR</h1>
+    <p>Security Intelligence & Event Monitoring</p>
+    <span id="status" class="yellow">● Connecting...</span>
+    <p>Educational Simulation Mode</p>
+    <p id="updated"></p>
+</header>
+
+<main>
+
+<h2>Security Overview</h2>
+
+<div class="cards">
+
+    <div class="card">
+        Total Security Events
+        <h2 id="total" class="blue">0</h2>
+    </div>
+
+    <div class="card">
+        Security Alerts
+        <h2 id="alerts" class="orange">0</h2>
+    </div>
+
+    <div class="card">
+        Critical Alerts
+        <h2 id="critical" class="red">0</h2>
+    </div>
+
+    <div class="card">
+        Low Risk Events
+        <h2 id="low" class="green">0</h2>
+    </div>
+
+</div>
+
+<div class="panel">
+
+<h2>Threat Severity Distribution</h2>
+
+<p class="green">LOW — <span id="lowCount">0</span></p>
+<div class="track">
+    <div id="lowBar" class="bar" style="background:#34d399"></div>
+</div>
+
+<p class="yellow">MEDIUM — <span id="mediumCount">0</span></p>
+<div class="track">
+    <div id="mediumBar" class="bar" style="background:#fbbf24"></div>
+</div>
+
+<p class="orange">HIGH — <span id="highCount">0</span></p>
+<div class="track">
+    <div id="highBar" class="bar" style="background:#fb923c"></div>
+</div>
+
+<p class="red">CRITICAL — <span id="criticalCount">0</span></p>
+<div class="track">
+    <div id="criticalBar" class="bar" style="background:#f87171"></div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Security Event Log</h2>
+
+<select id="filter">
+    <option value="ALL">All Severity Levels</option>
+    <option value="LOW">Low</option>
+    <option value="MEDIUM">Medium</option>
+    <option value="HIGH">High</option>
+    <option value="CRITICAL">Critical</option>
+</select>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Security Event</th>
+            <th>Severity</th>
+        </tr>
+    </thead>
+    <tbody id="eventTable"></tbody>
+</table>
+
+</div>
+
+</main>
+
+<footer>
+    <strong class="blue">PATRIOT CYBER MONITOR</strong>
+
+    <p>Inspired by Saudi Arabia's commitment to digital security.</p>
+
+    <p>Developed by Sheikhah Faisal Alsubaie</p>
+
+    <p>Information Technology | Cybersecurity</p>
+
+    <p>2026</p>
+</footer>
+
+<script>
+
+let securityEvents = [];
+
+const colors = {
+    LOW: "green",
+    MEDIUM: "yellow",
+    HIGH: "orange",
+    CRITICAL: "red"
+};
+
+function severityOf(event) {
+    return String(
+        event.severity || event.level || "UNKNOWN"
+    ).toUpperCase();
+}
+
+function renderTable() {
+
+    const table = document.getElementById("eventTable");
+    const filter = document.getElementById("filter").value;
+
+    table.replaceChildren();
+
+    securityEvents.forEach((event, index) => {
+
+        const severity = severityOf(event);
+
+        if (filter !== "ALL" && filter !== severity) {
+            return;
+        }
+
+        const row = document.createElement("tr");
+
+        const idCell = document.createElement("td");
+        idCell.textContent = event.id || index + 1;
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent =
+            event.type ||
+            event.event ||
+            event.name ||
+            event.message ||
+            "Security Event";
+
+        const severityCell = document.createElement("td");
+        severityCell.textContent = severity;
+        severityCell.className = colors[severity] || "";
+
+        row.append(idCell, nameCell, severityCell);
+        table.appendChild(row);
+
+    });
+
+}
+
+async function updateDashboard() {
+
+    const status = document.getElementById("status");
+
+    try {
+
+        const response = await fetch("/api/events", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Connection failed");
+        }
+
+        const data = await response.json();
+
+        const events = Array.isArray(data)
+            ? data
+            : data.events || data.security_events ||
+              data.data?.events || data.data;
+
+        if (!Array.isArray(events)) {
+            throw new Error("Unexpected data format");
+        }
+
+        securityEvents = events;
+
+        const counts = {
+            LOW: 0,
+            MEDIUM: 0,
+            HIGH: 0,
+            CRITICAL: 0
+        };
+
+        securityEvents.forEach(event => {
+
+            const severity = severityOf(event);
+
+            if (severity in counts) {
+                counts[severity]++;
+            }
+
+        });
+
+        const total = securityEvents.length;
+
+        document.getElementById("total").textContent = total;
+
+        document.getElementById("alerts").textContent =
+            counts.HIGH + counts.CRITICAL;
+
+        document.getElementById("critical").textContent =
+            counts.CRITICAL;
+
+        document.getElementById("low").textContent =
+            counts.LOW;
+
+        Object.keys(counts).forEach(severity => {
+
+            const key = severity.toLowerCase();
+
+            document.getElementById(key + "Count").textContent =
+                counts[severity];
+
+            document.getElementById(key + "Bar").style.width =
+                (counts[severity] / Math.max(total, 1) * 100) + "%";
+
+        });
+
+        renderTable();
+
+        status.textContent = "● Connected";
+        status.className = "green";
+
+        document.getElementById("updated").textContent =
+            "Last Updated: " + new Date().toLocaleString();
+
+    } catch (error) {
+
+        status.textContent = "● Disconnected";
+        status.className = "red";
+
+    }
+
+}
+
+document.getElementById("filter")
+    .addEventListener("change", renderTable);
+
+updateDashboard();
+
+setInterval(updateDashboard, 5000);
+
+</script>
+
+</body>
+</html>
